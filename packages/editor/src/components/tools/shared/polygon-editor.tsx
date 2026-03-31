@@ -244,7 +244,7 @@ export const PolygonEditor: React.FC<PolygonEditorProps> = ({
         renderOrder={10}
       >
         <bufferGeometry />
-        <lineBasicNodeMaterial
+        <lineBasicMaterial
           color={color}
           depthTest={false}
           depthWrite={false}

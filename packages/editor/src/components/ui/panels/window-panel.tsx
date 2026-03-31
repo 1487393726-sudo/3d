@@ -6,6 +6,7 @@ import { BookMarked, Copy, FlipHorizontal2, Move, Trash2 } from 'lucide-react'
 import { useCallback } from 'react'
 import { usePresetsAdapter } from '../../../contexts/presets-context'
 import { sfxEmitter } from '../../../lib/sfx-bus'
+import { useI18n } from '../../../i18n'
 import useEditor from '../../../store/use-editor'
 import { ActionButton, ActionGroup } from '../controls/action-button'
 import { MetricControl } from '../controls/metric-control'
@@ -16,6 +17,7 @@ import { PanelWrapper } from './panel-wrapper'
 import { PresetsPopover } from './presets/presets-popover'
 
 export function WindowPanel() {
+  const { t } = useI18n()
   const selectedIds = useViewer((s) => s.selection.selectedIds)
   const setSelection = useViewer((s) => s.setSelection)
   const nodes = useScene((s) => s.nodes)
@@ -178,7 +180,7 @@ export function WindowPanel() {
     <PanelWrapper
       icon="/icons/window.png"
       onClose={handleClose}
-      title={node.name || 'Window'}
+      title={node.name || t.components.window}
       width={320}
     >
       {/* Presets strip */}
@@ -197,12 +199,12 @@ export function WindowPanel() {
         >
           <button className="flex w-full items-center gap-2 rounded-lg border border-border/50 bg-[#2C2C2E] px-3 py-2 font-medium text-muted-foreground text-xs transition-colors hover:bg-[#3e3e3e] hover:text-foreground">
             <BookMarked className="h-3.5 w-3.5 shrink-0" />
-            <span>Presets</span>
+            <span>{t.windowPanel.presets}</span>
           </button>
         </PresetsPopover>
       </div>
 
-      <PanelSection title="Position">
+      <PanelSection title={t.common.position}>
         <SliderControl
           label={
             <>
@@ -231,15 +233,15 @@ export function WindowPanel() {
           <ActionButton
             className="w-full"
             icon={<FlipHorizontal2 className="h-4 w-4" />}
-            label="Flip Side"
+            label={t.windowPanel.flipSide}
             onClick={handleFlip}
           />
         </div>
       </PanelSection>
 
-      <PanelSection title="Dimensions">
+      <PanelSection title={t.common.dimensions}>
         <SliderControl
-          label="Width"
+          label={t.roofSegmentPanel.width}
           min={0}
           onChange={(v) => handleUpdate({ width: v })}
           precision={2}
@@ -248,7 +250,7 @@ export function WindowPanel() {
           value={Math.round(node.width * 100) / 100}
         />
         <SliderControl
-          label="Height"
+          label={t.slabPanel.height}
           min={0}
           onChange={(v) => handleUpdate({ height: v })}
           precision={2}
@@ -258,9 +260,9 @@ export function WindowPanel() {
         />
       </PanelSection>
 
-      <PanelSection title="Frame">
+      <PanelSection title={t.windowPanel.frame}>
         <SliderControl
-          label="Thickness"
+          label={t.wallPanel.thickness}
           min={0}
           onChange={(v) => handleUpdate({ frameThickness: v })}
           precision={3}
@@ -269,7 +271,7 @@ export function WindowPanel() {
           value={Math.round(node.frameThickness * 1000) / 1000}
         />
         <SliderControl
-          label="Depth"
+          label={t.windowPanel.depth}
           min={0}
           onChange={(v) => handleUpdate({ frameDepth: v })}
           precision={3}
@@ -279,9 +281,9 @@ export function WindowPanel() {
         />
       </PanelSection>
 
-      <PanelSection title="Grid">
+      <PanelSection title={t.windowPanel.grid}>
         <SliderControl
-          label="Columns"
+          label={t.doorPanel.columns}
           max={8}
           min={1}
           onChange={(v) => {
@@ -308,12 +310,12 @@ export function WindowPanel() {
         {numCols > 1 && (
           <div className="mt-2 flex flex-col gap-1">
             <div className="mb-1 px-1 font-medium text-[10px] text-muted-foreground/80 uppercase tracking-wider">
-              Col Widths
+              {t.windowPanel.colWidths}
             </div>
             {normCols.map((ratio, i) => (
               <SliderControl
                 key={`c-${i}`}
-                label={`C${i + 1}`}
+                label={`${t.windowPanel.column}${i + 1}`}
                 max={95}
                 min={5}
                 onChange={(v) => setColumnRatio(i, v / 100)}
@@ -325,7 +327,7 @@ export function WindowPanel() {
             ))}
             <div className="mt-1 border-border/50 border-t pt-1">
               <SliderControl
-                label="Divider"
+                label={t.doorPanel.divider}
                 max={0.1}
                 min={0.005}
                 onChange={(v) => handleUpdate({ columnDividerThickness: v })}
@@ -341,12 +343,12 @@ export function WindowPanel() {
         {numRows > 1 && (
           <div className="mt-2 flex flex-col gap-1">
             <div className="mb-1 px-1 font-medium text-[10px] text-muted-foreground/80 uppercase tracking-wider">
-              Row Heights
+              {t.windowPanel.rowHeights}
             </div>
             {normRows.map((ratio, i) => (
               <SliderControl
                 key={`r-${i}`}
-                label={`R${i + 1}`}
+                label={`${t.windowPanel.row}${i + 1}`}
                 max={95}
                 min={5}
                 onChange={(v) => setRowRatio(i, v / 100)}
@@ -358,7 +360,7 @@ export function WindowPanel() {
             ))}
             <div className="mt-1 border-border/50 border-t pt-1">
               <SliderControl
-                label="Divider"
+                label={t.doorPanel.divider}
                 max={0.1}
                 min={0.005}
                 onChange={(v) => handleUpdate({ rowDividerThickness: v })}
@@ -372,16 +374,16 @@ export function WindowPanel() {
         )}
       </PanelSection>
 
-      <PanelSection title="Sill">
+      <PanelSection title={t.windowPanel.sill}>
         <ToggleControl
           checked={node.sill}
-          label="Enable Sill"
+          label={t.windowPanel.enableSill}
           onChange={(checked) => handleUpdate({ sill: checked })}
         />
         {node.sill && (
           <div className="mt-1 flex flex-col gap-1">
             <SliderControl
-              label="Depth"
+              label={t.windowPanel.depth}
               min={0}
               onChange={(v) => handleUpdate({ sillDepth: v })}
               precision={3}
@@ -390,7 +392,7 @@ export function WindowPanel() {
               value={Math.round(node.sillDepth * 1000) / 1000}
             />
             <SliderControl
-              label="Thickness"
+              label={t.wallPanel.thickness}
               min={0}
               onChange={(v) => handleUpdate({ sillThickness: v })}
               precision={3}
@@ -402,18 +404,18 @@ export function WindowPanel() {
         )}
       </PanelSection>
 
-      <PanelSection title="Actions">
+      <PanelSection title={t.common.actions}>
         <ActionGroup>
-          <ActionButton icon={<Move className="h-3.5 w-3.5" />} label="Move" onClick={handleMove} />
+          <ActionButton icon={<Move className="h-3.5 w-3.5" />} label={t.common.move} onClick={handleMove} />
           <ActionButton
             icon={<Copy className="h-3.5 w-3.5" />}
-            label="Duplicate"
+            label={t.common.duplicate}
             onClick={handleDuplicate}
           />
           <ActionButton
             className="hover:bg-red-500/20"
             icon={<Trash2 className="h-3.5 w-3.5 text-red-400" />}
-            label="Delete"
+            label={t.common.delete}
             onClick={handleDelete}
           />
         </ActionGroup>

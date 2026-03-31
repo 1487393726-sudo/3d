@@ -35,6 +35,7 @@ import {
 import { useShallow } from 'zustand/react/shallow'
 import { sfxEmitter } from '../../lib/sfx-bus'
 import { cn } from '../../lib/utils'
+import { useI18n } from '../../i18n'
 import useEditor from '../../store/use-editor'
 import { snapToHalf } from '../tools/item/placement-math'
 import {
@@ -215,8 +216,8 @@ const FLOORPLAN_QUICK_BUILD_TOOLS = FLOORPLAN_QUICK_BUILD_TOOL_IDS.map((id) => {
   }
 })
 
-function getLevelDisplayLabel(level: LevelNode) {
-  return level.name || `Level ${level.level}`
+function getLevelDisplayLabel(level: LevelNode, levelKey = 'Level') {
+  return level.name || `${levelKey} ${level.level}`
 }
 
 type PersistedPanelLayout = {
@@ -3019,6 +3020,7 @@ const FloorplanPolygonHandleLayer = memo(function FloorplanPolygonHandleLayer({
 })
 
 export function FloorplanPanel() {
+  const { t } = useI18n()
   const viewportHostRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const panStateRef = useRef<PanState | null>(null)
@@ -3558,6 +3560,27 @@ export function FloorplanPanel() {
 
     return displayZonePolygons.find(({ zone }) => zone.id === selectedZoneId) ?? null
   }, [displayZonePolygons, selectedZoneId])
+
+  const localizedQuickBuildTools = useMemo(
+    () =>
+      FLOORPLAN_QUICK_BUILD_TOOL_IDS.map((id) => {
+        const toolConfig = structureTools.find((entry) => entry.id === id)
+        const labels: Record<FloorplanQuickBuildTool, string> = {
+          wall: t.floorplan.wall,
+          door: t.floorplan.door,
+          window: t.floorplan.window,
+          slab: t.floorplan.floor,
+          zone: t.floorplan.zone,
+        }
+
+        return {
+          id,
+          iconSrc: toolConfig?.iconSrc ?? FLOORPLAN_QUICK_BUILD_TOOL_FALLBACK_ICONS[id],
+          label: labels[id],
+        }
+      }),
+    [t],
+  )
 
   const isSiteEditActive = phase === 'site' && mode === 'edit'
   const isWallBuildActive = phase === 'structure' && mode === 'build' && tool === 'wall'
@@ -4183,7 +4206,7 @@ export function FloorplanPanel() {
     [theme],
   )
   const floorplanLevelLabel =
-    levelNode?.type === 'level' ? getLevelDisplayLabel(levelNode) : 'Select a level'
+    levelNode?.type === 'level' ? getLevelDisplayLabel(levelNode, t.floorplan.level) : t.sitePanel.selectLevelToView
   const isGroundFloorSelected = levelNode?.type === 'level' && levelNode.level === 0
   const isSiteEditShortcutActive = phase === 'site' && mode === 'edit'
   const canUseSiteEditShortcut = isGroundFloorSelected
@@ -6919,7 +6942,7 @@ export function FloorplanPanel() {
                         key={level.id}
                         value={level.id}
                       >
-                        <span className="truncate">{getLevelDisplayLabel(level)}</span>
+                        <span className="truncate">{getLevelDisplayLabel(level, t.floorplan.level)}</span>
                       </DropdownMenuRadioItem>
                     ))}
                   </DropdownMenuRadioGroup>
@@ -7096,7 +7119,7 @@ export function FloorplanPanel() {
           </div>
 
           <div className="flex items-center gap-1 rounded-xl border border-border/45 bg-background/92 p-1 shadow-[0_1px_2px_rgba(15,23,42,0.08),inset_0_1px_0_rgba(255,255,255,0.04)]">
-            {FLOORPLAN_QUICK_BUILD_TOOLS.map((quickTool) => {
+            {localizedQuickBuildTools.map((quickTool) => {
               const isActive = phase === 'structure' && mode === 'build' && tool === quickTool.id
 
               return (

@@ -1,7 +1,7 @@
 'use client'
 
 import { useViewer } from '@pascal-app/viewer'
-import { Moon, Ruler, Sun } from 'lucide-react'
+import { Moon, Ruler, Sparkles, Sun } from 'lucide-react'
 import { motion } from 'motion/react'
 import { type ReactNode, useEffect, useState } from 'react'
 import {
@@ -10,6 +10,8 @@ import {
   TooltipTrigger,
 } from './../../../components/ui/primitives/tooltip'
 import { cn } from './../../../lib/utils'
+import useEditor from '../../../store/use-editor'
+import { useI18n } from '../../../i18n'
 
 export type PanelId = 'site' | 'settings'
 
@@ -20,12 +22,8 @@ interface IconRailProps {
   className?: string
 }
 
-const panels: { id: PanelId; iconSrc: string; label: string }[] = [
-  { id: 'site', iconSrc: '/icons/level.png', label: 'Site' },
-  { id: 'settings', iconSrc: '/icons/settings.png', label: 'Settings' },
-]
-
 export function IconRail({ activePanel, onPanelChange, appMenuButton, className }: IconRailProps) {
+  const { t } = useI18n()
   const theme = useViewer((state) => state.theme)
   const setTheme = useViewer((state) => state.setTheme)
   const unit = useViewer((state) => state.unit)
@@ -36,6 +34,11 @@ export function IconRail({ activePanel, onPanelChange, appMenuButton, className 
     setMounted(true)
   }, [])
 
+  const panels = [
+    { id: 'site' as PanelId, iconSrc: '/icons/level.png', label: t.panels.site },
+    { id: 'settings' as PanelId, iconSrc: '/icons/settings.png', label: t.sidebar.settings },
+  ]
+
   return (
     <div
       className={cn(
@@ -43,11 +46,26 @@ export function IconRail({ activePanel, onPanelChange, appMenuButton, className 
         className,
       )}
     >
-      {/* App menu slot */}
       {appMenuButton}
 
-      {/* Divider */}
       <div className="mb-1 h-px w-8 bg-border/50" />
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            className="flex h-9 w-9 items-center justify-center rounded-lg transition-all hover:bg-accent"
+            onClick={() => {
+              useEditor.getState().setPhase('structure')
+              useEditor.getState().setMode('build')
+              useEditor.getState().setTool('ai-build')
+            }}
+            type="button"
+          >
+            <Sparkles className="h-5 w-5 text-purple-500" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent side="right">AI建模</TooltipContent>
+      </Tooltip>
 
       {panels.map((panel) => {
         const isActive = activePanel === panel.id
@@ -77,10 +95,8 @@ export function IconRail({ activePanel, onPanelChange, appMenuButton, className 
         )
       })}
 
-      {/* Spacer */}
       <div className="flex-1" />
 
-      {/* Unit Toggle */}
       {mounted && (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -94,11 +110,10 @@ export function IconRail({ activePanel, onPanelChange, appMenuButton, className 
               </div>
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right">Toggle units (metric/imperial)</TooltipContent>
+          <TooltipContent side="right">{t.settings.toggleUnits}</TooltipContent>
         </Tooltip>
       )}
 
-      {/* Theme Toggle */}
       {mounted && (
         <Tooltip>
           <TooltipTrigger asChild>
@@ -117,11 +132,11 @@ export function IconRail({ activePanel, onPanelChange, appMenuButton, className 
               </motion.div>
             </button>
           </TooltipTrigger>
-          <TooltipContent side="right">Toggle theme</TooltipContent>
+          <TooltipContent side="right">{t.settings.toggleTheme}</TooltipContent>
         </Tooltip>
       )}
     </div>
   )
 }
 
-export { panels }
+

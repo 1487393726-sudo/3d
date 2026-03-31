@@ -5,12 +5,12 @@ import {
   type AnyNodeId,
   type RoofSegmentNode,
   RoofSegmentNode as RoofSegmentNodeSchema,
-  type RoofType,
   useScene,
 } from '@pascal-app/core'
 import { useViewer } from '@pascal-app/viewer'
 import { Copy, Move, Trash2 } from 'lucide-react'
 import { useCallback } from 'react'
+import { useI18n } from '../../../i18n'
 import { sfxEmitter } from '../../../lib/sfx-bus'
 import useEditor from '../../../store/use-editor'
 import { ActionButton, ActionGroup } from '../controls/action-button'
@@ -20,20 +20,8 @@ import { SegmentedControl } from '../controls/segmented-control'
 import { SliderControl } from '../controls/slider-control'
 import { PanelWrapper } from './panel-wrapper'
 
-const ROOF_TYPE_OPTIONS: { label: string; value: RoofType }[] = [
-  { label: 'Hip', value: 'hip' },
-  { label: 'Gable', value: 'gable' },
-  { label: 'Shed', value: 'shed' },
-  { label: 'Flat', value: 'flat' },
-]
-
-const ROOF_TYPE_OPTIONS_2: { label: string; value: RoofType }[] = [
-  { label: 'Gambrel', value: 'gambrel' },
-  { label: 'Dutch', value: 'dutch' },
-  { label: 'Mansard', value: 'mansard' },
-]
-
 export function RoofSegmentPanel() {
+  const { t } = useI18n()
   const selectedIds = useViewer((s) => s.selection.selectedIds)
   const setSelection = useViewer((s) => s.setSelection)
   const nodes = useScene((s) => s.nodes)
@@ -115,25 +103,34 @@ export function RoofSegmentPanel() {
       icon="/icons/roof.png"
       onBack={handleBack}
       onClose={handleClose}
-      title={node.name || 'Roof Segment'}
+      title={node.name || t.roofSegmentPanel.roofSegment}
       width={300}
     >
-      <PanelSection title="Roof Type">
+      <PanelSection title={t.roofSegmentPanel.roofType}>
         <SegmentedControl
           onChange={(v) => handleUpdate({ roofType: v })}
-          options={ROOF_TYPE_OPTIONS}
+          options={[
+            { label: t.roofSegmentPanel.hip, value: 'hip' },
+            { label: t.roofSegmentPanel.gable, value: 'gable' },
+            { label: t.roofSegmentPanel.shed, value: 'shed' },
+            { label: t.roofSegmentPanel.flat, value: 'flat' },
+          ]}
           value={node.roofType}
         />
         <SegmentedControl
           onChange={(v) => handleUpdate({ roofType: v })}
-          options={ROOF_TYPE_OPTIONS_2}
+          options={[
+            { label: t.roofSegmentPanel.gambrel, value: 'gambrel' },
+            { label: t.roofSegmentPanel.dutch, value: 'dutch' },
+            { label: t.roofSegmentPanel.mansard, value: 'mansard' },
+          ]}
           value={node.roofType}
         />
       </PanelSection>
 
-      <PanelSection title="Footprint">
+      <PanelSection title={t.roofSegmentPanel.footprint}>
         <SliderControl
-          label="Width"
+          label={t.roofSegmentPanel.width}
           max={25}
           min={0.5}
           onChange={(v) => handleUpdate({ width: v })}
@@ -143,7 +140,7 @@ export function RoofSegmentPanel() {
           value={Math.round(node.width * 100) / 100}
         />
         <SliderControl
-          label="Depth"
+          label={t.roofSegmentPanel.depth}
           max={25}
           min={0.5}
           onChange={(v) => handleUpdate({ depth: v })}
@@ -154,9 +151,9 @@ export function RoofSegmentPanel() {
         />
       </PanelSection>
 
-      <PanelSection title="Heights">
+      <PanelSection title={t.roofSegmentPanel.heights}>
         <SliderControl
-          label="Wall"
+          label={t.roofSegmentPanel.wall}
           max={5}
           min={0}
           onChange={(v) => handleUpdate({ wallHeight: v })}
@@ -166,7 +163,7 @@ export function RoofSegmentPanel() {
           value={Math.round(node.wallHeight * 100) / 100}
         />
         <SliderControl
-          label="Roof"
+          label={t.roofSegmentPanel.roof}
           max={15}
           min={0}
           onChange={(v) => handleUpdate({ roofHeight: v })}
@@ -177,9 +174,9 @@ export function RoofSegmentPanel() {
         />
       </PanelSection>
 
-      <PanelSection title="Structure">
+      <PanelSection title={t.roofSegmentPanel.structure}>
         <SliderControl
-          label="Wall Thick."
+          label={t.roofSegmentPanel.wallThickness}
           max={1}
           min={0.05}
           onChange={(v) => handleUpdate({ wallThickness: v })}
@@ -189,7 +186,7 @@ export function RoofSegmentPanel() {
           value={Math.round(node.wallThickness * 100) / 100}
         />
         <SliderControl
-          label="Deck Thick."
+          label={t.roofSegmentPanel.deckThickness}
           max={0.3}
           min={0.04}
           onChange={(v) => handleUpdate({ deckThickness: v })}
@@ -199,7 +196,7 @@ export function RoofSegmentPanel() {
           value={Math.round(node.deckThickness * 100) / 100}
         />
         <SliderControl
-          label="Overhang"
+          label={t.roofSegmentPanel.overhang}
           max={1}
           min={0}
           onChange={(v) => handleUpdate({ overhang: v })}
@@ -209,7 +206,7 @@ export function RoofSegmentPanel() {
           value={Math.round(node.overhang * 100) / 100}
         />
         <SliderControl
-          label="Shingle Thick."
+          label={t.roofSegmentPanel.shingleThickness}
           max={0.3}
           min={0.02}
           onChange={(v) => handleUpdate({ shingleThickness: v })}
@@ -220,7 +217,7 @@ export function RoofSegmentPanel() {
         />
       </PanelSection>
 
-      <PanelSection title="Position">
+      <PanelSection title={t.common.position}>
         <MetricControl
           label="X"
           max={50}
@@ -264,7 +261,7 @@ export function RoofSegmentPanel() {
           value={Math.round(node.position[2] * 100) / 100}
         />
         <SliderControl
-          label="Rotation"
+          label={t.common.rotation}
           max={180}
           min={-180}
           onChange={(degrees) => {
@@ -293,18 +290,18 @@ export function RoofSegmentPanel() {
         </div>
       </PanelSection>
 
-      <PanelSection title="Actions">
+      <PanelSection title={t.common.actions}>
         <ActionGroup>
-          <ActionButton icon={<Move className="h-3.5 w-3.5" />} label="Move" onClick={handleMove} />
+          <ActionButton icon={<Move className="h-3.5 w-3.5" />} label={t.common.move} onClick={handleMove} />
           <ActionButton
             icon={<Copy className="h-3.5 w-3.5" />}
-            label="Duplicate"
+            label={t.common.duplicate}
             onClick={handleDuplicate}
           />
           <ActionButton
             className="hover:bg-red-500/20"
             icon={<Trash2 className="h-3.5 w-3.5 text-red-400" />}
-            label="Delete"
+            label={t.common.delete}
             onClick={handleDelete}
           />
         </ActionGroup>

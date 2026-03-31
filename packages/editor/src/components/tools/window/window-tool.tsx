@@ -9,8 +9,7 @@ import {
 } from '@pascal-app/core'
 import { useViewer } from '@pascal-app/viewer'
 import { useEffect, useRef } from 'react'
-import { BoxGeometry, EdgesGeometry, type Group, type LineSegments } from 'three'
-import { LineBasicNodeMaterial } from 'three/webgpu'
+import { BoxGeometry, EdgesGeometry, type Group, LineBasicMaterial, type LineSegments } from 'three'
 import { EDITOR_LAYER } from '../../../lib/constants'
 import { sfxEmitter } from '../../../lib/sfx-bus'
 import {
@@ -23,7 +22,7 @@ import {
 import { clampToWall, hasWallChildOverlap, wallLocalToWorld } from './window-math'
 
 // Shared edge material — reuse across renders, just toggle color
-const edgeMaterial = new LineBasicNodeMaterial({
+const edgeMaterial = new LineBasicMaterial({
   color: 0xef_44_44, // red-500 default (invalid)
   linewidth: 3,
   depthTest: false,

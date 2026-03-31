@@ -6,6 +6,47 @@ import { type SceneGraph, saveSceneToLocalStorage } from '../lib/scene'
 
 const AUTOSAVE_DEBOUNCE_MS = 1000
 
+/**
+ * Create a lightweight snapshot of nodes for fast comparison.
+ * Only includes id, type, and position/rotation/scale if they exist.
+ */
+function createLightweightSnapshot(nodes: Record<string, any>): string {
+  const entries = Object.entries(nodes)
+  // Sort by id for consistency
+  entries.sort(([a], [b]) => a.localeCompare(b))
+  const parts: string[] = []
+  for (const [id, node] of entries) {
+    // Include id and type
+    let part = `${id}:${node.type}`
+    // Include position if present
+    if (node.position) {
+      const p = node.position
+      part += `:p${p.x?.toFixed(3) ?? 0},${p.y?.toFixed(3) ?? 0},${p.z?.toFixed(3) ?? 0}`
+    }
+    // Include rotation if present
+    if (node.rotation) {
+      const r = node.rotation
+      part += `:r${r.x?.toFixed(3) ?? 0},${r.y?.toFixed(3) ?? 0},${r.z?.toFixed(3) ?? 0}`
+    }
+    // Include scale if present
+    if (node.scale) {
+      const s = node.scale
+      part += `:s${s.x?.toFixed(3) ?? 1},${s.y?.toFixed(3) ?? 1},${s.z?.toFixed(3) ?? 1}`
+    }
+    // Include dimensions if present (for walls, slabs, etc.)
+    if (node.dimensions) {
+      const d = node.dimensions
+      part += `:d${d.width?.toFixed(3) ?? 0},${d.height?.toFixed(3) ?? 0},${d.depth?.toFixed(3) ?? 0}`
+    }
+    // Include length for walls
+    if (node.length !== undefined) {
+      part += `:l${node.length.toFixed(3)}`
+    }
+    parts.push(part)
+  }
+  return parts.join('|')
+}
+
 export type SaveStatus = 'idle' | 'pending' | 'saving' | 'saved' | 'paused' | 'error'
 
 interface UseAutoSaveOptions {
@@ -62,7 +103,7 @@ export function useAutoSave({
 
   // Stable subscription to scene changes
   useEffect(() => {
-    let lastNodesSnapshot = JSON.stringify(useScene.getState().nodes)
+    let lastNodesSnapshot = createLightweightSnapshot(useScene.getState().nodes)
 
     async function executeSave() {
       if (isLoadingSceneRef.current || isVersionPreviewModeRef.current) {
@@ -106,17 +147,17 @@ export function useAutoSave({
 
     const unsubscribe = useScene.subscribe((state) => {
       if (isLoadingSceneRef.current) {
-        lastNodesSnapshot = JSON.stringify(state.nodes)
+        lastNodesSnapshot = createLightweightSnapshot(state.nodes)
         return
       }
 
       if (isVersionPreviewModeRef.current) {
         setSaveStatus('paused')
-        lastNodesSnapshot = JSON.stringify(state.nodes)
+        lastNodesSnapshot = createLightweightSnapshot(state.nodes)
         return
       }
 
-      const currentNodesSnapshot = JSON.stringify(state.nodes)
+      const currentNodesSnapshot = createLightweightSnapshot(state.nodes)
       if (currentNodesSnapshot === lastNodesSnapshot) return
 
       lastNodesSnapshot = currentNodesSnapshot

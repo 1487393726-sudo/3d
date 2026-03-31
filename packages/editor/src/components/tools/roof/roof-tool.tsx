@@ -278,7 +278,7 @@ export const RoofTool: React.FC = () => {
         visible={false}
       >
         <bufferGeometry />
-        <lineBasicNodeMaterial
+        <lineBasicMaterial
           color="#818cf8"
           depthTest={false}
           depthWrite={false}

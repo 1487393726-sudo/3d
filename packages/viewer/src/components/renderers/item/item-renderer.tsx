@@ -14,9 +14,7 @@ import { useGLTF } from '@react-three/drei/core/Gltf'
 import { useFrame } from '@react-three/fiber'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import type { AnimationAction, Group, Material, Mesh } from 'three'
-import { MathUtils } from 'three'
-import { positionLocal, smoothstep, time } from 'three/tsl'
-import { DoubleSide, MeshStandardNodeMaterial } from 'three/webgpu'
+import { DoubleSide, MathUtils, MeshStandardMaterial } from 'three'
 import { useNodeEvents } from '../../../hooks/use-node-events'
 import { resolveCdnUrl } from '../../../lib/asset-url'
 import { useItemLightPool } from '../../../store/use-item-light-pool'
@@ -24,13 +22,13 @@ import { ErrorBoundary } from '../../error-boundary'
 import { NodeRenderer } from '../node-renderer'
 
 // Shared materials to avoid creating new instances for every mesh
-const defaultMaterial = new MeshStandardNodeMaterial({
+const defaultMaterial = new MeshStandardMaterial({
   color: 0xff_ff_ff,
   roughness: 1,
   metalness: 0,
 })
 
-const glassMaterial = new MeshStandardNodeMaterial({
+const glassMaterial = new MeshStandardMaterial({
   name: 'glass',
   color: 'lightgray',
   roughness: 0.8,
@@ -41,7 +39,7 @@ const glassMaterial = new MeshStandardNodeMaterial({
   depthWrite: false,
 })
 
-const getMaterialForOriginal = (original: Material): MeshStandardNodeMaterial => {
+const getMaterialForOriginal = (original: Material): MeshStandardMaterial => {
   if (original.name.toLowerCase() === 'glass') {
     return glassMaterial
   }
@@ -78,21 +76,18 @@ export const ItemRenderer = ({ node }: { node: ItemNode }) => {
   )
 }
 
-const previewMaterial = new MeshStandardNodeMaterial({
+const previewMaterial = new MeshStandardMaterial({
   color: '#cccccc',
   roughness: 1,
   metalness: 0,
   depthTest: false,
+  transparent: true,
+  opacity: 0.5,
 })
-
-const previewOpacity = smoothstep(0.42, 0.55, positionLocal.y.add(time.mul(-0.2)).mul(10).fract())
-
-previewMaterial.opacityNode = previewOpacity
-previewMaterial.transparent = true
 
 const PreviewModel = ({ node }: { node: ItemNode }) => {
   return (
-    <mesh material={previewMaterial} position-y={node.asset.dimensions[1] / 2}>
+    <mesh dispose={null} material={previewMaterial} position-y={node.asset.dimensions[1] / 2}>
       <boxGeometry
         args={[node.asset.dimensions[0], node.asset.dimensions[1], node.asset.dimensions[2]]}
       />

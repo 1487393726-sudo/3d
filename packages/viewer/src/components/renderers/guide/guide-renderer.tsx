@@ -1,9 +1,7 @@
 import { type GuideNode, useRegistry } from '@pascal-app/core'
 import { useLoader } from '@react-three/fiber'
 import { Suspense, useMemo, useRef } from 'react'
-import { DoubleSide, type Group, type Texture, TextureLoader } from 'three'
-import { float, texture } from 'three/tsl'
-import { MeshBasicNodeMaterial } from 'three/webgpu'
+import { DoubleSide, type Group, MeshBasicMaterial, type Texture, TextureLoader } from 'three'
 import { useAssetUrl } from '../../../hooks/use-asset-url'
 import useViewer from '../../../store/use-viewer'
 
@@ -45,10 +43,10 @@ const GuidePlane = ({ url, scale, opacity }: { url: string; scale: number; opaci
 
     const normalizedOpacity = opacity / 100
 
-    const mat = new MeshBasicNodeMaterial({
+    const mat = new MeshBasicMaterial({
+      map: tex,
       transparent: true,
-      colorNode: texture(tex),
-      opacityNode: float(normalizedOpacity),
+      opacity: normalizedOpacity,
       side: DoubleSide,
       depthWrite: false,
     })

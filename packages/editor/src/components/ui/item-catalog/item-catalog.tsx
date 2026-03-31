@@ -10,12 +10,14 @@ import {
   TooltipTrigger,
 } from './../../../components/ui/primitives/tooltip'
 import { cn } from './../../../lib/utils'
+import { useI18n } from './../../../i18n'
 import useEditor, { type CatalogCategory } from './../../../store/use-editor'
 import { CATALOG_ITEMS } from './catalog-items'
 
 const PLACEMENT_TAGS = new Set(['floor', 'wall', 'ceiling', 'countertop'])
 
 export function ItemCatalog({ category }: { category: CatalogCategory }) {
+  const { t } = useI18n()
   const selectedItem = useEditor((state) => state.selectedItem)
   const setSelectedItem = useEditor((state) => state.setSelectedItem)
   const [activePlacementTag, setActivePlacementTag] = useState<string | null>(null)
@@ -91,7 +93,7 @@ export function ItemCatalog({ category }: { category: CatalogCategory }) {
                 onClick={() => setActivePlacementTag(null)}
                 type="button"
               >
-                All
+                {t.itemCatalog.all}
               </button>
               {placementTags.map((tag) => {
                 const count = placementCount(tag)
@@ -197,7 +199,7 @@ export function ItemCatalog({ category }: { category: CatalogCategory }) {
                   {attachmentIcon && (
                     <div className="absolute right-0.5 bottom-0.5 flex h-4 w-4 items-center justify-center rounded bg-black/60">
                       <Image
-                        alt={item.attachTo === 'ceiling' ? 'Ceiling attachment' : 'Wall attachment'}
+                        alt={item.attachTo === 'ceiling' ? t.itemCatalog.ceilingAttachment : t.itemCatalog.wallAttachment}
                         className="h-4 w-4"
                         height={16}
                         src={attachmentIcon}

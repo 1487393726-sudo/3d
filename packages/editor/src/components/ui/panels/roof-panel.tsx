@@ -12,6 +12,7 @@ import {
 import { useViewer } from '@pascal-app/viewer'
 import { Copy, Move, Plus, Trash2 } from 'lucide-react'
 import { useCallback } from 'react'
+import { useI18n } from '../../../i18n'
 import { sfxEmitter } from '../../../lib/sfx-bus'
 import useEditor from '../../../store/use-editor'
 import { ActionButton, ActionGroup } from '../controls/action-button'
@@ -21,6 +22,7 @@ import { SliderControl } from '../controls/slider-control'
 import { PanelWrapper } from './panel-wrapper'
 
 export function RoofPanel() {
+  const { t } = useI18n()
   const selectedIds = useViewer((s) => s.selection.selectedIds)
   const setSelection = useViewer((s) => s.setSelection)
   const nodes = useScene((s) => s.nodes)
@@ -132,10 +134,10 @@ export function RoofPanel() {
     <PanelWrapper
       icon="/icons/roof.png"
       onClose={handleClose}
-      title={node.name || 'Roof'}
+      title={node.name || t.roofPanel.roof}
       width={300}
     >
-      <PanelSection title="Segments">
+      <PanelSection title={t.roofPanel.segments}>
         <div className="flex flex-col gap-1">
           {segments.map((seg, i) => (
             <button
@@ -144,19 +146,19 @@ export function RoofPanel() {
               onClick={() => handleSelectSegment(seg.id)}
               type="button"
             >
-              <span className="truncate">{seg.name || `Segment ${i + 1}`}</span>
+              <span className="truncate">{seg.name || `${t.roofPanel.segment} ${i + 1}`}</span>
               <span className="text-muted-foreground text-xs capitalize">{seg.roofType}</span>
             </button>
           ))}
         </div>
         <ActionButton
           icon={<Plus className="h-3.5 w-3.5" />}
-          label="Add Segment"
+          label={t.roofPanel.addSegment}
           onClick={handleAddSegment}
         />
       </PanelSection>
 
-      <PanelSection title="Position">
+      <PanelSection title={t.common.position}>
         <MetricControl
           label="X"
           max={50}
@@ -200,7 +202,7 @@ export function RoofPanel() {
           value={Math.round(node.position[2] * 100) / 100}
         />
         <SliderControl
-          label="Rotation"
+          label={t.common.rotation}
           max={180}
           min={-180}
           onChange={(degrees) => {
@@ -229,18 +231,18 @@ export function RoofPanel() {
         </div>
       </PanelSection>
 
-      <PanelSection title="Actions">
+      <PanelSection title={t.common.actions}>
         <ActionGroup>
-          <ActionButton icon={<Move className="h-3.5 w-3.5" />} label="Move" onClick={handleMove} />
+          <ActionButton icon={<Move className="h-3.5 w-3.5" />} label={t.common.move} onClick={handleMove} />
           <ActionButton
             icon={<Copy className="h-3.5 w-3.5" />}
-            label="Duplicate"
+            label={t.common.duplicate}
             onClick={handleDuplicate}
           />
           <ActionButton
             className="hover:bg-red-500/20"
             icon={<Trash2 className="h-3.5 w-3.5 text-red-400" />}
-            label="Delete"
+            label={t.common.delete}
             onClick={handleDelete}
           />
         </ActionGroup>

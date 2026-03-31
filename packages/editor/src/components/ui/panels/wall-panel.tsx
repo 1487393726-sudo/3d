@@ -3,11 +3,13 @@
 import { type AnyNode, type AnyNodeId, useScene, type WallNode } from '@pascal-app/core'
 import { useViewer } from '@pascal-app/viewer'
 import { useCallback } from 'react'
+import { useI18n } from '../../../i18n'
 import { PanelSection } from '../controls/panel-section'
 import { SliderControl } from '../controls/slider-control'
 import { PanelWrapper } from './panel-wrapper'
 
 export function WallPanel() {
+  const { t } = useI18n()
   const selectedIds = useViewer((s) => s.selection.selectedIds)
   const setSelection = useViewer((s) => s.setSelection)
   const nodes = useScene((s) => s.nodes)
@@ -65,13 +67,13 @@ export function WallPanel() {
     <PanelWrapper
       icon="/icons/wall.png"
       onClose={handleClose}
-      title={node.name || 'Wall'}
+      title={node.name || t.components.wall}
       width={280}
     >
-      <PanelSection title="Dimensions">
+      <PanelSection title={t.wallPanel.dimensions}>
         {/* Adicionando o controle de Length solicitado na Issue #191 */}
         <SliderControl
-          label="Length"
+          label={t.wallPanel.length}
           max={20}
           min={0.1}
           onChange={handleUpdateLength}
@@ -81,7 +83,7 @@ export function WallPanel() {
           value={length}
         />
         <SliderControl
-          label="Height"
+          label={t.wallPanel.height}
           max={6}
           min={0.1}
           onChange={(v) => handleUpdate({ height: Math.max(0.1, v) })}
@@ -91,7 +93,7 @@ export function WallPanel() {
           value={Math.round(height * 100) / 100}
         />
         <SliderControl
-          label="Thickness"
+          label={t.wallPanel.thickness}
           max={1}
           min={0.05}
           onChange={(v) => handleUpdate({ thickness: Math.max(0.05, v) })}

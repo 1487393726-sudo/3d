@@ -1,8 +1,7 @@
 import { sceneRegistry, useScene } from '@pascal-app/core'
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
-import { type Group, MathUtils, type Mesh } from 'three'
-import type { MeshBasicNodeMaterial } from 'three/webgpu'
+import { type Group, MathUtils, type Mesh, type MeshBasicMaterial } from 'three'
 import useViewer from '../../store/use-viewer'
 
 const TRANSITION_DURATION = 400 // ms
@@ -15,6 +14,18 @@ export const ZoneSystem = () => {
   // Debounce exit-to-null: track the raw pending value and when it last changed
   const pendingZoneRef = useRef<string | null>(null)
   const pendingZoneSinceRef = useRef(0)
+  // Cache DOM elements for zone label pins
+  const domElementsRef = useRef<Map<string, HTMLElement | null>>(new Map())
+
+  const getLabelPinElement = (zoneId: string): HTMLElement | null => {
+    const cached = domElementsRef.current.get(zoneId)
+    if (cached !== undefined) return cached
+
+    const label = document.getElementById(`${zoneId}-label`)
+    const pin = label?.querySelector('.label-pin') as HTMLElement | null
+    domElementsRef.current.set(zoneId, pin)
+    return pin
+  }
 
   useFrame(({ clock }, delta) => {
     const hoveredId = useViewer.getState().hoveredId
@@ -42,14 +53,12 @@ export const ZoneSystem = () => {
     if (highlightedZone !== lastHighlightedZoneRef.current) {
       // Fade out previous zone label-pin
       if (lastHighlightedZoneRef.current) {
-        const prevLabel = document.getElementById(`${lastHighlightedZoneRef.current}-label`)
-        const pin = prevLabel?.querySelector('.label-pin') as HTMLElement | null
+        const pin = getLabelPinElement(lastHighlightedZoneRef.current)
         if (pin) pin.style.opacity = '0'
       }
       // Fade in new zone label-pin
       if (highlightedZone) {
-        const label = document.getElementById(`${highlightedZone}-label`)
-        const pin = label?.querySelector('.label-pin') as HTMLElement | null
+        const pin = getLabelPinElement(highlightedZone)
         if (pin) pin.style.opacity = '1'
       }
 
@@ -80,14 +89,14 @@ export const ZoneSystem = () => {
 
       const walls = (zone as Group).getObjectByName('walls') as Mesh | undefined
       if (walls) {
-        const material = walls.material as MeshBasicNodeMaterial
+        const material = walls.material as MeshBasicMaterial
         const currentOpacity = material.userData.uOpacity.value
         material.userData.uOpacity.value = MathUtils.lerp(currentOpacity, targetOpacity, lerpSpeed)
       }
 
       const floor = (zone as Group).getObjectByName('floor') as Mesh | undefined
       if (floor) {
-        const material = floor.material as MeshBasicNodeMaterial
+        const material = floor.material as MeshBasicMaterial
         const currentOpacity = material.userData.uOpacity.value
         material.userData.uOpacity.value = MathUtils.lerp(currentOpacity, targetOpacity, lerpSpeed)
       }

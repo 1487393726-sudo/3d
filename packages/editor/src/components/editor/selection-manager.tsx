@@ -11,7 +11,6 @@ import {
 } from '@pascal-app/core'
 
 import { useViewer } from '@pascal-app/viewer'
-import { useThree } from '@react-three/fiber'
 import { useEffect, useRef } from 'react'
 import { sfxEmitter } from '../../lib/sfx-bus'
 import useEditor, { type Phase, type StructureLayer } from './../../store/use-editor'
@@ -559,17 +558,17 @@ export const SelectionManager = () => {
 
 const DeleteModeCursor = () => {
   const mode = useEditor((s) => s.mode)
-  const gl = useThree((s) => s.gl)
 
   useEffect(() => {
-    const canvas = gl.domElement
+    const canvas = document.querySelector('canvas')
+    if (!canvas) return
     if (mode === 'delete') {
       canvas.style.cursor = 'crosshair'
       return () => {
         canvas.style.cursor = ''
       }
     }
-  }, [mode, gl])
+  }, [mode])
 
   return null
 }

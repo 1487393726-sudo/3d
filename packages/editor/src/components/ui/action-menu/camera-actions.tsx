@@ -3,8 +3,12 @@
 import { emitter } from '@pascal-app/core'
 import Image from 'next/image'
 import { ActionButton } from './action-button'
+import { useI18n } from '../../../i18n'
 
 export function CameraActions() {
+  const { locale } = useI18n()
+  const isZh = locale === 'zh'
+
   const goToTopView = () => {
     emitter.emit('camera-controls:top-view')
   }
@@ -19,16 +23,15 @@ export function CameraActions() {
 
   return (
     <div className="flex items-center gap-1">
-      {/* Orbit CCW */}
       <ActionButton
         className="group hover:bg-white/5"
-        label="Orbit Left"
+        label={isZh ? '向左旋转' : 'Orbit Left'}
         onClick={orbitCCW}
         size="icon"
         variant="ghost"
       >
         <Image
-          alt="Orbit Left"
+          alt={isZh ? '向左旋转' : 'Orbit Left'}
           className="h-[28px] w-[28px] -scale-x-100 object-contain opacity-70 transition-opacity group-hover:opacity-100"
           height={28}
           src="/icons/rotate.png"
@@ -36,16 +39,15 @@ export function CameraActions() {
         />
       </ActionButton>
 
-      {/* Orbit CW */}
       <ActionButton
         className="group hover:bg-white/5"
-        label="Orbit Right"
+        label={isZh ? '向右旋转' : 'Orbit Right'}
         onClick={orbitCW}
         size="icon"
         variant="ghost"
       >
         <Image
-          alt="Orbit Right"
+          alt={isZh ? '向右旋转' : 'Orbit Right'}
           className="h-[28px] w-[28px] object-contain opacity-70 transition-opacity group-hover:opacity-100"
           height={28}
           src="/icons/rotate.png"
@@ -53,16 +55,15 @@ export function CameraActions() {
         />
       </ActionButton>
 
-      {/* Top View */}
       <ActionButton
         className="group hover:bg-white/5"
-        label="Top View"
+        label={isZh ? '俯视图' : 'Top View'}
         onClick={goToTopView}
         size="icon"
         variant="ghost"
       >
         <Image
-          alt="Top View"
+          alt={isZh ? '俯视图' : 'Top View'}
           className="h-[28px] w-[28px] object-contain opacity-70 transition-opacity group-hover:opacity-100"
           height={28}
           src="/icons/topview.png"

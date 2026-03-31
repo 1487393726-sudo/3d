@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "dotenv -e ./.env.local --override -- next dev --port 3002",
+    "dev:webpack": "NEXT_TURBOPACK=0 dotenv -e ./.env.local --override -- next dev --port 3002",
     "build": "dotenv -e ./.env.local --override -- next build",
     "start": "next start",
     "lint": "biome lint",

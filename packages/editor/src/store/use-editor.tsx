@@ -34,6 +34,7 @@ export type StructureTool =
   | 'zone'
   | 'window'
   | 'door'
+  | 'ai-build'
 
 // Furnish mode tools (items and decoration)
 export type FurnishTool = 'item'

@@ -1,7 +1,8 @@
 import { type AnyNode, type AnyNodeId, emitter, useScene } from '@pascal-app/core'
 import { useViewer } from '@pascal-app/viewer'
 import { Camera, Eye, EyeOff, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { memo, useState } from 'react'
+
 import {
   Popover,
   PopoverContent,
@@ -12,17 +13,17 @@ interface TreeNodeActionsProps {
   node: AnyNode
 }
 
-export function TreeNodeActions({ node }: TreeNodeActionsProps) {
+export const TreeNodeActions = memo(function TreeNodeActions({ node }: TreeNodeActionsProps) {
   const [open, setOpen] = useState(false)
-  const updateNode = useScene((state) => state.updateNode)
-  const updateNodes = useScene((state) => state.updateNodes)
-  const selectedIds = useViewer((state) => state.selection.selectedIds)
+  const isSelected = useViewer((state) => state.selection.selectedIds.includes(node.id))
   const hasCamera = !!node.camera
   const isVisible = node.visible !== false
 
   const toggleVisibility = (e: React.MouseEvent) => {
     e.stopPropagation()
     const newVisibility = !isVisible
+    const { updateNode, updateNodes } = useScene.getState()
+    const selectedIds = useViewer.getState().selection.selectedIds
     if (selectedIds?.includes(node.id)) {
       updateNodes(
         selectedIds.map((id) => ({
@@ -48,7 +49,7 @@ export function TreeNodeActions({ node }: TreeNodeActionsProps) {
 
   const handleClearCamera = (e: React.MouseEvent) => {
     e.stopPropagation()
-    updateNode(node.id, { camera: undefined })
+    useScene.getState().updateNode(node.id, { camera: undefined })
     setOpen(false)
   }
 
@@ -112,4 +113,4 @@ export function TreeNodeActions({ node }: TreeNodeActionsProps) {
       </Popover>
     </div>
   )
-}
+});

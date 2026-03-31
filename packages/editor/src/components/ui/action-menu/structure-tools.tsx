@@ -1,6 +1,7 @@
 'use client'
 
 import NextImage from 'next/image'
+import { Sparkles } from 'lucide-react'
 import { useContextualTools } from '../../../hooks/use-contextual-tools'
 
 import { cn } from '../../../lib/utils'
@@ -10,27 +11,28 @@ import useEditor, {
   type Tool,
 } from '../../../store/use-editor'
 import { ActionButton } from './action-button'
+import { useI18n, en } from '../../../i18n'
 
 export type ToolConfig = {
   id: StructureTool
-  iconSrc: string
-  label: string
+  iconSrc?: string
+  labelKey: keyof typeof en.tools
   catalogCategory?: CatalogCategory
+  renderIcon?: 'wall' | 'ai'
 }
 
 export const tools: ToolConfig[] = [
-  { id: 'wall', iconSrc: '/icons/wall.png', label: 'Wall' },
-  // { id: 'room', iconSrc: '/icons/room.png', label: 'Room' },
-  // { id: 'custom-room', iconSrc: '/icons/custom-room.png', label: 'Custom Room' },
-  { id: 'slab', iconSrc: '/icons/floor.png', label: 'Slab' },
-  { id: 'ceiling', iconSrc: '/icons/ceiling.png', label: 'Ceiling' },
-  { id: 'roof', iconSrc: '/icons/roof.png', label: 'Gable Roof' },
-  { id: 'door', iconSrc: '/icons/door.png', label: 'Door' },
-  { id: 'window', iconSrc: '/icons/window.png', label: 'Window' },
-  { id: 'zone', iconSrc: '/icons/zone.png', label: 'Zone' },
+  { id: 'wall', iconSrc: '/icons/wall.png', labelKey: 'wall' },
+  { id: 'slab', iconSrc: '/icons/floor.png', labelKey: 'slab' },
+  { id: 'ceiling', iconSrc: '/icons/ceiling.png', labelKey: 'ceiling' },
+  { id: 'roof', iconSrc: '/icons/roof.png', labelKey: 'roof' },
+  { id: 'door', iconSrc: '/icons/door.png', labelKey: 'door' },
+  { id: 'window', iconSrc: '/icons/window.png', labelKey: 'window' },
+  { id: 'zone', iconSrc: '/icons/zone.png', labelKey: 'zone' },
 ]
 
 export function StructureTools() {
+  const { t } = useI18n()
   const activeTool = useEditor((state) => state.tool)
   const catalogCategory = useEditor((state) => state.catalogCategory)
   const structureLayer = useEditor((state) => state.structureLayer)
@@ -39,26 +41,25 @@ export function StructureTools() {
 
   const contextualTools = useContextualTools()
 
-  // Filter tools based on structureLayer
   const visibleTools =
     structureLayer === 'zones'
-      ? tools.filter((t) => t.id === 'zone')
-      : tools.filter((t) => t.id !== 'zone')
+      ? tools.filter((tool) => tool.id === 'zone')
+      : tools.filter((tool) => tool.id !== 'zone')
 
   const hasActiveTool = visibleTools.some(
-    (t) =>
-      activeTool === t.id && (t.catalogCategory ? catalogCategory === t.catalogCategory : true),
+    (tool) =>
+      activeTool === tool.id && (tool.catalogCategory ? catalogCategory === tool.catalogCategory : true),
   )
 
   return (
     <div className="flex items-center gap-1.5 px-1">
       {visibleTools.map((tool, index) => {
-        // For item tools with catalog category, check both tool and category match
         const isActive =
           activeTool === tool.id &&
           (tool.catalogCategory ? catalogCategory === tool.catalogCategory : true)
 
         const isContextual = contextualTools.includes(tool.id)
+        const label = t.tools[tool.labelKey]
 
         return (
           <ActionButton
@@ -69,13 +70,12 @@ export function StructureTools() {
                 : 'scale-95 bg-transparent opacity-60 grayscale hover:bg-black/20 hover:opacity-100 hover:grayscale-0',
             )}
             key={`${tool.id}-${tool.catalogCategory ?? index}`}
-            label={tool.label}
+            label={label}
             onClick={() => {
               if (!isActive) {
                 setTool(tool.id)
                 setCatalogCategory(tool.catalogCategory ?? null)
 
-                // Automatically switch to build mode if we select a tool
                 if (useEditor.getState().mode !== 'build') {
                   useEditor.getState().setMode('build')
                 }
@@ -84,13 +84,17 @@ export function StructureTools() {
             size="icon"
             variant="ghost"
           >
-            <NextImage
-              alt={tool.label}
-              className="size-full object-contain"
-              height={28}
-              src={tool.iconSrc}
-              width={28}
-            />
+            {tool.renderIcon === 'ai' ? (
+              <Sparkles className="size-6 text-purple-400" />
+            ) : tool.iconSrc ? (
+              <NextImage
+                alt={label}
+                className="size-full object-contain"
+                height={28}
+                src={tool.iconSrc}
+                width={28}
+              />
+            ) : null}
           </ActionButton>
         )
       })}

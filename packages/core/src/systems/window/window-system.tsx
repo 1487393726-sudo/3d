@@ -1,11 +1,11 @@
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { DoubleSide, MeshStandardNodeMaterial } from 'three/webgpu'
+import { DoubleSide, MeshStandardMaterial } from 'three'
 import { sceneRegistry } from '../../hooks/scene-registry/scene-registry'
 import type { AnyNodeId, WindowNode } from '../../schema'
 import useScene from '../../store/use-scene'
 
-const glassMaterial = new MeshStandardNodeMaterial({
+const glassMaterial = new MeshStandardMaterial({
   name: 'glass',
   color: 'lightblue',
   roughness: 0.05,
@@ -16,7 +16,7 @@ const glassMaterial = new MeshStandardNodeMaterial({
   depthWrite: false,
 })
 
-const frameMaterial = new MeshStandardNodeMaterial({
+const frameMaterial = new MeshStandardMaterial({
   name: 'window-frame',
   color: '#e8e8e8',
   roughness: 0.6,

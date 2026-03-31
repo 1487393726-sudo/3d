@@ -2,7 +2,6 @@ import { CeilingNode, emitter, type GridEvent, type LevelNode, useScene } from '
 import { useViewer } from '@pascal-app/viewer'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { BufferGeometry, DoubleSide, type Group, type Line, Shape, Vector3 } from 'three'
-import { mix, positionLocal } from 'three/tsl'
 import { markToolCancelConsumed } from '../../../hooks/use-keyboard'
 import { EDITOR_LAYER } from '../../../lib/constants'
 import { sfxEmitter } from '../../../lib/sfx-bus'
@@ -98,11 +97,8 @@ export const CeilingTool: React.FC = () => {
     [],
   )
 
-  // opacityNode: positionLocal.y is 0 at grid, H at ceiling → fade from 0.6 to 0
-  const gradientOpacityNode = useMemo(
-    () => mix(0.6, 0.0, positionLocal.y.div(CEILING_HEIGHT - GRID_OFFSET).clamp()),
-    [],
-  )
+  // Standard opacity for vertical line (simplified from TSL gradient)
+  const verticalLineOpacity = 0.5
 
   // Update cursor position and lines on grid move
   useEffect(() => {
@@ -327,11 +323,11 @@ export const CeilingTool: React.FC = () => {
       {/* Vertical connector: local y=0 at grid, y=H at ceiling; position.y set to gridY on move */}
       {/* @ts-ignore */}
       <line geometry={verticalGeo} layers={EDITOR_LAYER} ref={verticalLineRef} renderOrder={1}>
-        <lineBasicNodeMaterial
+        <lineBasicMaterial
           color="#818cf8"
           depthTest={false}
           depthWrite={false}
-          opacityNode={gradientOpacityNode}
+          opacity={verticalLineOpacity}
           transparent
         />
       </line>
@@ -385,7 +381,7 @@ export const CeilingTool: React.FC = () => {
         visible={false}
       >
         <bufferGeometry />
-        <lineBasicNodeMaterial color="#818cf8" depthTest={false} depthWrite={false} linewidth={3} />
+        <lineBasicMaterial color="#818cf8" depthTest={false} depthWrite={false} linewidth={3} />
       </line>
 
       {/* Closing line */}
@@ -399,7 +395,7 @@ export const CeilingTool: React.FC = () => {
         visible={false}
       >
         <bufferGeometry />
-        <lineBasicNodeMaterial
+        <lineBasicMaterial
           color="#818cf8"
           depthTest={false}
           depthWrite={false}
@@ -420,7 +416,7 @@ export const CeilingTool: React.FC = () => {
         visible={false}
       >
         <bufferGeometry />
-        <lineBasicNodeMaterial
+        <lineBasicMaterial
           color="#818cf8"
           depthTest={false}
           depthWrite={false}
@@ -441,7 +437,7 @@ export const CeilingTool: React.FC = () => {
         visible={false}
       >
         <bufferGeometry />
-        <lineBasicNodeMaterial
+        <lineBasicMaterial
           color="#818cf8"
           depthTest={false}
           depthWrite={false}

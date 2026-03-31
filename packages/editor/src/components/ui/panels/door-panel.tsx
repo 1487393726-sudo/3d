@@ -6,6 +6,7 @@ import { BookMarked, Copy, FlipHorizontal2, Move, Trash2 } from 'lucide-react'
 import { useCallback } from 'react'
 import { usePresetsAdapter } from '../../../contexts/presets-context'
 import { sfxEmitter } from '../../../lib/sfx-bus'
+import { useI18n } from '../../../i18n'
 import useEditor from '../../../store/use-editor'
 import { ActionButton, ActionGroup } from '../controls/action-button'
 import { MetricControl } from '../controls/metric-control'
@@ -17,6 +18,7 @@ import { PanelWrapper } from './panel-wrapper'
 import { PresetsPopover } from './presets/presets-popover'
 
 export function DoorPanel() {
+  const { t } = useI18n()
   const selectedIds = useViewer((s) => s.selection.selectedIds)
   const setSelection = useViewer((s) => s.setSelection)
   const nodes = useScene((s) => s.nodes)
@@ -177,7 +179,7 @@ export function DoorPanel() {
     <PanelWrapper
       icon="/icons/door.png"
       onClose={handleClose}
-      title={node.name || 'Door'}
+      title={node.name || t.components.door}
       width={320}
     >
       {/* Presets strip */}
@@ -196,12 +198,12 @@ export function DoorPanel() {
         >
           <button className="flex w-full items-center gap-2 rounded-lg border border-border/50 bg-[#2C2C2E] px-3 py-2 font-medium text-muted-foreground text-xs transition-colors hover:bg-[#3e3e3e] hover:text-foreground">
             <BookMarked className="h-3.5 w-3.5 shrink-0" />
-            <span>Presets</span>
+            <span>{t.doorPanel.presets}</span>
           </button>
         </PresetsPopover>
       </div>
 
-      <PanelSection title="Position">
+      <PanelSection title={t.common.position}>
         <SliderControl
           label={
             <>
@@ -220,15 +222,15 @@ export function DoorPanel() {
           <ActionButton
             className="w-full"
             icon={<FlipHorizontal2 className="h-4 w-4" />}
-            label="Flip Side"
+            label={t.doorPanel.flipSide}
             onClick={handleFlip}
           />
         </div>
       </PanelSection>
 
-      <PanelSection title="Dimensions">
+      <PanelSection title={t.common.dimensions}>
         <SliderControl
-          label="Width"
+          label={t.doorPanel.width}
           max={3}
           min={0.5}
           onChange={(v) => handleUpdate({ width: v })}
@@ -238,7 +240,7 @@ export function DoorPanel() {
           value={Math.round(node.width * 100) / 100}
         />
         <SliderControl
-          label="Height"
+          label={t.slabPanel.height}
           max={4}
           min={1.0}
           onChange={(v) =>
@@ -251,9 +253,9 @@ export function DoorPanel() {
         />
       </PanelSection>
 
-      <PanelSection title="Frame">
+      <PanelSection title={t.doorPanel.frame}>
         <SliderControl
-          label="Thickness"
+          label={t.wallPanel.thickness}
           max={0.2}
           min={0.01}
           onChange={(v) => handleUpdate({ frameThickness: v })}
@@ -263,7 +265,7 @@ export function DoorPanel() {
           value={Math.round(node.frameThickness * 1000) / 1000}
         />
         <SliderControl
-          label="Depth"
+          label={t.doorPanel.depth}
           max={0.3}
           min={0.01}
           onChange={(v) => handleUpdate({ frameDepth: v })}
@@ -274,9 +276,9 @@ export function DoorPanel() {
         />
       </PanelSection>
 
-      <PanelSection title="Content Padding">
+      <PanelSection title={t.doorPanel.contentPadding}>
         <SliderControl
-          label="Horizontal"
+          label={t.doorPanel.horizontal}
           max={0.2}
           min={0}
           onChange={(v) => handleUpdate({ contentPadding: [v, node.contentPadding[1]] })}
@@ -286,7 +288,7 @@ export function DoorPanel() {
           value={Math.round(node.contentPadding[0] * 1000) / 1000}
         />
         <SliderControl
-          label="Vertical"
+          label={t.doorPanel.vertical}
           max={0.2}
           min={0}
           onChange={(v) => handleUpdate({ contentPadding: [node.contentPadding[0], v] })}
@@ -297,30 +299,30 @@ export function DoorPanel() {
         />
       </PanelSection>
 
-      <PanelSection title="Swing">
+      <PanelSection title={t.doorPanel.swing}>
         <div className="flex flex-col gap-2 px-1 pb-1">
           <div className="space-y-1">
             <span className="font-medium text-[10px] text-muted-foreground/80 uppercase tracking-wider">
-              Hinges Side
+              {t.doorPanel.hingesSide}
             </span>
             <SegmentedControl
               onChange={(v) => handleUpdate({ hingesSide: v })}
               options={[
-                { label: 'Left', value: 'left' },
-                { label: 'Right', value: 'right' },
+                { label: t.doorPanel.left, value: 'left' },
+                { label: t.doorPanel.right, value: 'right' },
               ]}
               value={node.hingesSide}
             />
           </div>
           <div className="space-y-1">
             <span className="font-medium text-[10px] text-muted-foreground/80 uppercase tracking-wider">
-              Direction
+              {t.doorPanel.direction}
             </span>
             <SegmentedControl
               onChange={(v) => handleUpdate({ swingDirection: v })}
               options={[
-                { label: 'Inward', value: 'inward' },
-                { label: 'Outward', value: 'outward' },
+                { label: t.doorPanel.inward, value: 'inward' },
+                { label: t.doorPanel.outward, value: 'outward' },
               ]}
               value={node.swingDirection}
             />
@@ -328,16 +330,16 @@ export function DoorPanel() {
         </div>
       </PanelSection>
 
-      <PanelSection title="Threshold">
+      <PanelSection title={t.doorPanel.threshold}>
         <ToggleControl
           checked={node.threshold}
-          label="Enable Threshold"
+          label={t.doorPanel.enableThreshold}
           onChange={(checked) => handleUpdate({ threshold: checked })}
         />
         {node.threshold && (
           <div className="mt-1 flex flex-col gap-1">
             <SliderControl
-              label="Height"
+              label={t.slabPanel.height}
               max={0.1}
               min={0.005}
               onChange={(v) => handleUpdate({ thresholdHeight: v })}
@@ -350,16 +352,16 @@ export function DoorPanel() {
         )}
       </PanelSection>
 
-      <PanelSection title="Handle">
+      <PanelSection title={t.doorPanel.handle}>
         <ToggleControl
           checked={node.handle}
-          label="Enable Handle"
+          label={t.doorPanel.enableHandle}
           onChange={(checked) => handleUpdate({ handle: checked })}
         />
         {node.handle && (
           <div className="mt-1 flex flex-col gap-1">
             <SliderControl
-              label="Height"
+              label={t.slabPanel.height}
               max={node.height - 0.1}
               min={0.5}
               onChange={(v) => handleUpdate({ handleHeight: v })}
@@ -370,13 +372,13 @@ export function DoorPanel() {
             />
             <div className="space-y-1">
               <span className="font-medium text-[10px] text-muted-foreground/80 uppercase tracking-wider">
-                Handle Side
+                {t.doorPanel.handleSide}
               </span>
               <SegmentedControl
                 onChange={(v) => handleUpdate({ handleSide: v })}
                 options={[
-                  { label: 'Left', value: 'left' },
-                  { label: 'Right', value: 'right' },
+                  { label: t.doorPanel.left, value: 'left' },
+                  { label: t.doorPanel.right, value: 'right' },
                 ]}
                 value={node.handleSide}
               />
@@ -385,21 +387,21 @@ export function DoorPanel() {
         )}
       </PanelSection>
 
-      <PanelSection title="Hardware">
+      <PanelSection title={t.doorPanel.hardware}>
         <ToggleControl
           checked={node.doorCloser}
-          label="Door Closer"
+          label={t.doorPanel.doorCloser}
           onChange={(checked) => handleUpdate({ doorCloser: checked })}
         />
         <ToggleControl
           checked={node.panicBar}
-          label="Panic Bar"
+          label={t.doorPanel.panicBar}
           onChange={(checked) => handleUpdate({ panicBar: checked })}
         />
         {node.panicBar && (
           <div className="mt-1 flex flex-col gap-1">
             <SliderControl
-              label="Bar Height"
+              label={t.doorPanel.barHeight}
               max={node.height - 0.1}
               min={0.5}
               onChange={(v) => handleUpdate({ panicBarHeight: v })}
@@ -412,7 +414,7 @@ export function DoorPanel() {
         )}
       </PanelSection>
 
-      <PanelSection title="Segments">
+      <PanelSection title={t.doorPanel.segments}>
         {node.segments.map((seg, i) => {
           const numCols = seg.columnRatios.length
           const colSum = seg.columnRatios.reduce((a, b) => a + b, 0)
@@ -420,7 +422,7 @@ export function DoorPanel() {
           return (
             <div className="mb-2 flex flex-col gap-1" key={i}>
               <div className="flex items-center justify-between pb-1">
-                <span className="font-medium text-white/80 text-xs">Segment {i + 1}</span>
+                <span className="font-medium text-white/80 text-xs">{t.doorPanel.segment} {i + 1}</span>
               </div>
 
               <SegmentedControl
@@ -429,15 +431,15 @@ export function DoorPanel() {
                   handleUpdate({ segments: updated })
                 }}
                 options={[
-                  { label: 'Panel', value: 'panel' },
-                  { label: 'Glass', value: 'glass' },
-                  { label: 'Empty', value: 'empty' },
+                  { label: t.doorPanel.panel, value: 'panel' },
+                  { label: t.doorPanel.glass, value: 'glass' },
+                  { label: t.doorPanel.empty, value: 'empty' },
                 ]}
                 value={seg.type}
               />
 
               <SliderControl
-                label="Height"
+                label={t.slabPanel.height}
                 max={95}
                 min={5}
                 onChange={(v) => setSegmentHeightRatio(i, v / 100)}
@@ -448,7 +450,7 @@ export function DoorPanel() {
               />
 
               <SliderControl
-                label="Columns"
+                label={t.doorPanel.columns}
                 max={8}
                 min={1}
                 onChange={(v) => {
@@ -468,7 +470,7 @@ export function DoorPanel() {
                   {normCols.map((ratio, ci) => (
                     <SliderControl
                       key={`c-${ci}`}
-                      label={`C${ci + 1}`}
+                      label={`${t.windowPanel.column}${ci + 1}`}
                       max={95}
                       min={5}
                       onChange={(v) => setSegmentColumnRatio(i, ci, v / 100)}
@@ -479,7 +481,7 @@ export function DoorPanel() {
                     />
                   ))}
                   <SliderControl
-                    label="Divider"
+                    label={t.doorPanel.divider}
                     max={0.1}
                     min={0.005}
                     onChange={(v) => {
@@ -499,7 +501,7 @@ export function DoorPanel() {
               {seg.type === 'panel' && (
                 <div className="mt-1 border-border/50 border-t pt-1">
                   <SliderControl
-                    label="Inset"
+                    label={t.doorPanel.inset}
                     max={0.1}
                     min={0}
                     onChange={(v) => {
@@ -514,7 +516,7 @@ export function DoorPanel() {
                     value={Math.round(seg.panelInset * 1000) / 1000}
                   />
                   <SliderControl
-                    label="Depth"
+                    label={t.doorPanel.depth}
                     max={0.1}
                     min={0}
                     onChange={(v) => {
@@ -536,7 +538,7 @@ export function DoorPanel() {
 
         <div className="flex gap-1.5 px-1 pt-1">
           <ActionButton
-            label="+ Add Segment"
+            label={`+ ${t.doorPanel.addSegment}`}
             onClick={() => {
               const updated = [
                 ...node.segments,
@@ -555,25 +557,25 @@ export function DoorPanel() {
           {node.segments.length > 1 && (
             <ActionButton
               className="text-white/60 hover:text-white"
-              label="- Remove"
+              label={`- ${t.doorPanel.remove}`}
               onClick={() => handleUpdate({ segments: node.segments.slice(0, -1) })}
             />
           )}
         </div>
       </PanelSection>
 
-      <PanelSection title="Actions">
+      <PanelSection title={t.common.actions}>
         <ActionGroup>
-          <ActionButton icon={<Move className="h-3.5 w-3.5" />} label="Move" onClick={handleMove} />
+          <ActionButton icon={<Move className="h-3.5 w-3.5" />} label={t.common.move} onClick={handleMove} />
           <ActionButton
             icon={<Copy className="h-3.5 w-3.5" />}
-            label="Duplicate"
+            label={t.common.duplicate}
             onClick={handleDuplicate}
           />
           <ActionButton
             className="hover:bg-red-500/20"
             icon={<Trash2 className="h-3.5 w-3.5 text-red-400" />}
-            label="Delete"
+            label={t.common.delete}
             onClick={handleDelete}
           />
         </ActionGroup>

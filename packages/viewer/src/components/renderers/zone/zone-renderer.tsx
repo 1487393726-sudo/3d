@@ -1,9 +1,15 @@
 import { useRegistry, type ZoneNode } from '@pascal-app/core'
 import { Html } from '@react-three/drei'
 import { useMemo, useRef } from 'react'
-import { BufferGeometry, Color, DoubleSide, Float32BufferAttribute, type Group, Shape } from 'three'
-import { color, float, uniform, uv } from 'three/tsl'
-import { MeshBasicNodeMaterial } from 'three/webgpu'
+import {
+  BufferGeometry,
+  Color,
+  DoubleSide,
+  Float32BufferAttribute,
+  type Group,
+  MeshBasicMaterial,
+  Shape,
+} from 'three'
 import { useNodeEvents } from '../../../hooks/use-node-events'
 import { ZONE_LAYER } from '../../../lib/layers'
 
@@ -11,46 +17,30 @@ const Y_OFFSET = 0.01
 const WALL_HEIGHT = 2.3
 
 /**
- * Creates a gradient material for zone walls using TSL
- * Gradient goes from zone color at bottom to transparent at top
+ * Creates a gradient material for zone walls using standard THREE material
  */
 const createWallGradientMaterial = (zoneColor: string) => {
-  const baseColor = color(new Color(zoneColor))
-
-  // Use UV y coordinate for vertical gradient (0 at bottom, 1 at top)
-  const gradientT = uv().y
-
-  const opacity = uniform(0)
-  // Fade opacity from 0.6 at bottom to 0 at top
-  const finalOpacity = float(0.6).mul(float(1).sub(gradientT)).mul(opacity)
-
-  return new MeshBasicNodeMaterial({
+  return new MeshBasicMaterial({
     transparent: true,
-    colorNode: baseColor,
-    opacityNode: finalOpacity,
+    color: new Color(zoneColor),
+    opacity: 0.6,
     side: DoubleSide,
     depthWrite: true,
     depthTest: false,
-    userData: {
-      uOpacity: opacity,
-    },
   })
 }
 
 /**
- * Creates a floor material for zones using TSL
+ * Creates a floor material for zones using standard THREE material
  */
 const createFloorMaterial = (zoneColor: string) => {
-  const baseColor = color(new Color(zoneColor))
-  const opacity = uniform(0)
-  return new MeshBasicNodeMaterial({
+  return new MeshBasicMaterial({
     transparent: true,
-    colorNode: baseColor,
-    opacityNode: float(0.25).mul(opacity),
+    color: new Color(zoneColor),
+    opacity: 0.25,
     side: DoubleSide,
     depthWrite: false,
     depthTest: false,
-    userData: { uOpacity: opacity },
   })
 }
 

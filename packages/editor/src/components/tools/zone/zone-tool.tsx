@@ -324,7 +324,7 @@ export const ZoneTool: React.FC = () => {
         visible={false}
       >
         <bufferGeometry />
-        <lineBasicNodeMaterial color="#818cf8" depthTest={false} depthWrite={false} linewidth={3} />
+        <lineBasicMaterial color="#818cf8" depthTest={false} depthWrite={false} linewidth={3} />
       </line>
 
       {/* Closing line - uses native line element with TSL-compatible material */}
@@ -338,7 +338,7 @@ export const ZoneTool: React.FC = () => {
         visible={false}
       >
         <bufferGeometry />
-        <lineBasicNodeMaterial
+        <lineBasicMaterial
           color="#818cf8"
           depthTest={false}
           depthWrite={false}

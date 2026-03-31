@@ -1,46 +1,23 @@
 import { sceneRegistry, useScene, type WallNode } from '@pascal-app/core'
 import { useFrame } from '@react-three/fiber'
 import { useRef } from 'react'
-import { Fn, float, fract, length, mix, positionLocal, smoothstep, step, vec2 } from 'three/tsl'
-
-import { type Mesh, MeshStandardNodeMaterial, Vector3 } from 'three/webgpu'
+import { type Mesh, MeshStandardMaterial, Vector3 } from 'three'
 import useViewer from '../../store/use-viewer'
 
 const tmpVec = new Vector3()
 const u = new Vector3()
 const v = new Vector3()
 
-// Dot pattern shader
-const dotPattern = Fn(() => {
-  // Create a repeating grid pattern based on world position
-  const scale = float(0.1) // Dot grid spacing (10cm)
-  const dotSize = float(0.3) // Size of dots relative to grid
-
-  // Use XY coordinates for pattern on wall face
-  const uv = vec2(positionLocal.x, positionLocal.y).div(scale)
-  const gridUV = fract(uv)
-
-  // Distance from center of grid cell (creates circular dots)
-  const dist = length(gridUV.sub(0.5))
-
-  // Create dots: 1 where we want dots, 0 elsewhere
-  const dots = step(dist, dotSize.mul(0.5))
-
-  // Vertical fade: fade out as Y increases (from bottom to top)
-  const fadeHeight = float(2.5) // Fade over 2.5 meters
-  const yFade = float(1).sub(smoothstep(float(0), fadeHeight, positionLocal.y))
-
-  return dots.mul(yFade)
-})
-
-const invsibleWallMaterial = new MeshStandardNodeMaterial({
+// Use standard THREE materials to avoid TSL/R3F issues
+const invisibleWallMaterial = new MeshStandardMaterial({
   transparent: true,
-  opacityNode: mix(float(0.0), float(0.24), dotPattern()),
+  opacity: 0.24,
   color: 'white',
   depthWrite: false,
   emissive: 'white',
 })
-const wallMaterial = new MeshStandardNodeMaterial({
+
+const wallMaterial = new MeshStandardMaterial({
   color: 'white',
   roughness: 1,
   metalness: 0,
@@ -103,7 +80,7 @@ export const WallCutout = () => {
             hideWall = true
           }
         }
-        ;(wallMesh as Mesh).material = hideWall ? invsibleWallMaterial : wallMaterial
+        ;(wallMesh as Mesh).material = hideWall ? invisibleWallMaterial : wallMaterial
       })
       lastWallMode.current = wallMode
       lastNumberOfWalls.current = sceneRegistry.byType.wall.size

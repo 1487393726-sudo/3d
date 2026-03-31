@@ -1,18 +1,18 @@
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { DoubleSide, MeshStandardNodeMaterial } from 'three/webgpu'
+import { DoubleSide, MeshStandardMaterial } from 'three'
 import { sceneRegistry } from '../../hooks/scene-registry/scene-registry'
 import type { AnyNodeId, DoorNode } from '../../schema'
 import useScene from '../../store/use-scene'
 
-const baseMaterial = new MeshStandardNodeMaterial({
+const baseMaterial = new MeshStandardMaterial({
   name: 'door-base',
   color: '#f2f0ed',
   roughness: 0.5,
   metalness: 0,
 })
 
-const glassMaterial = new MeshStandardNodeMaterial({
+const glassMaterial = new MeshStandardMaterial({
   name: 'door-glass',
   color: 'lightblue',
   roughness: 0.05,

@@ -445,20 +445,28 @@ export default function Editor({
         <ErrorBoundary fallback={<EditorSceneCrashFallback />}>
           <div className="h-full w-full">
             <SelectionPersistenceManager enabled={hasLoadedInitialScene && !showLoader} />
-            <Viewer selectionManager={isPreviewMode ? 'default' : 'custom'}>
+            <Viewer
+              selectionManager={isPreviewMode ? 'default' : 'custom'}
+              floatingActionMenu={!isPreviewMode ? <FloatingActionMenu /> : undefined}
+              measurementLabel={!isPreviewMode ? <WallMeasurementLabel /> : undefined}
+              canvasChildren={
+                <>
+                  {!isPreviewMode && (
+                    <Grid cellColor="#aaa" fadeDistance={500} sectionColor="#ccc" />
+                  )}
+                  {!isPreviewMode && <SiteEdgeLabels />}
+                  <ExportManager />
+                  <CustomCameraControls />
+                  <ThumbnailGenerator onThumbnailCapture={onThumbnailCapture} />
+                  <PresetThumbnailGenerator />
+                  {isPreviewMode ? <ViewerZoneSystem /> : <ZoneSystem />}
+                </>
+              }
+            >
               {!isPreviewMode && <SelectionManager />}
-              {!isPreviewMode && <FloatingActionMenu />}
-              {!isPreviewMode && <WallMeasurementLabel />}
-              <ExportManager />
-              {isPreviewMode ? <ViewerZoneSystem /> : <ZoneSystem />}
               <CeilingSystem />
               <RoofEditSystem />
-              {!isPreviewMode && <Grid cellColor="#aaa" fadeDistance={500} sectionColor="#ccc" />}
               {!(isPreviewMode || isLoading) && <ToolManager />}
-              <CustomCameraControls />
-              <ThumbnailGenerator onThumbnailCapture={onThumbnailCapture} />
-              <PresetThumbnailGenerator />
-              {!isPreviewMode && <SiteEdgeLabels />}
               {isPreviewMode && <InteractiveSystem />}
             </Viewer>
           </div>

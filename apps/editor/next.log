@@ -1,0 +1,16 @@
+▲ Next.js 16.2.1 (Turbopack)
+- Local:         http://localhost:3002
+- Network:       http://172.17.112.1:3002
+✓ Ready in 435ms
+- Experiments (use with caution):
+  · serverActions
+
+(node:11924) Warning: `--localstorage-file` was provided without a valid path
+(Use `node --trace-warnings ...` to show where the warning was created)
+ GET / 200 in 1020ms (next.js: 174ms, application-code: 847ms)
+ GET / 200 in 130ms (next.js: 6ms, application-code: 124ms)
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+[browser] THREE.THREE.Clock: This module has been deprecated. Please use THREE.Timer instead.
+ GET / 200 in 68ms (next.js: 6ms, application-code: 62ms)
+[browser] Image with src "/icons/select.png" was detected as the Largest Contentful Paint (LCP). Please add the `loading="eager"` property if this image is above the fold.
+Read more: https://nextjs.org/docs/app/api-reference/components/image#loading

@@ -21,6 +21,10 @@ import { Switch } from './../../../../../components/ui/primitives/switch'
 import useEditor from './../../../../../store/use-editor'
 import { AudioSettingsDialog } from './audio-settings-dialog'
 import { KeyboardShortcutsDialog } from './keyboard-shortcuts-dialog'
+import { LanguageSwitcher } from './language-switcher'
+import { MusicPlayerDialog } from './music-player-dialog'
+import { ThemeSwitcher } from './theme-switcher'
+import { useI18n } from '../../../../../i18n'
 
 type SceneNode = Record<string, unknown> & {
   id?: unknown
@@ -175,6 +179,7 @@ export function SettingsPanel({
   projectVisibility,
   onVisibilityChange,
 }: SettingsPanelProps = {}) {
+  const { t } = useI18n()
   const fileInputRef = useRef<HTMLInputElement>(null)
   const nodes = useScene((state) => state.nodes)
   const rootNodeIds = useScene((state) => state.rootNodeIds)
@@ -200,7 +205,7 @@ export function SettingsPanel({
     }
   }, [])
 
-  const isLocalProject = false // Props-based; only show cloud sections when projectId provided
+  const isLocalProject = false
 
   const handleExport = async (format: 'glb' | 'stl' | 'obj' = 'glb') => {
     if (exportScene) {
@@ -240,7 +245,6 @@ export function SettingsPanel({
     }
     reader.readAsText(file)
 
-    // Reset input so the same file can be loaded again
     e.target.value = ''
   }
 
@@ -269,12 +273,12 @@ export function SettingsPanel({
       {/* Visibility Section (only for cloud projects) */}
       {projectId && !isLocalProject && (
         <div className="space-y-3">
-          <label className="font-medium text-muted-foreground text-xs uppercase">Visibility</label>
+          <label className="font-medium text-muted-foreground text-xs uppercase">{t.settings.visibility}</label>
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-medium text-sm">Public</div>
+              <div className="font-medium text-sm">{t.settings.public}</div>
               <div className="text-muted-foreground text-xs">
-                {projectVisibility?.isPrivate ? 'Only you' : 'Anyone'} can view
+                {projectVisibility?.isPrivate ? t.settings.onlyYou : t.settings.anyone} {t.settings.canView}
               </div>
             </div>
             <Switch
@@ -284,8 +288,8 @@ export function SettingsPanel({
           </div>
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-medium text-sm">Show 3D Scans</div>
-              <div className="text-muted-foreground text-xs">Visible to public viewers</div>
+              <div className="font-medium text-sm">{t.settings.show3dScans}</div>
+              <div className="text-muted-foreground text-xs">{t.settings.visibleToPublic}</div>
             </div>
             <Switch
               checked={projectVisibility?.showScansPublic ?? true}
@@ -294,8 +298,8 @@ export function SettingsPanel({
           </div>
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-medium text-sm">Show Floorplans</div>
-              <div className="text-muted-foreground text-xs">Visible to public viewers</div>
+              <div className="font-medium text-sm">{t.settings.showFloorplans}</div>
+              <div className="text-muted-foreground text-xs">{t.settings.visibleToPublic}</div>
             </div>
             <Switch
               checked={projectVisibility?.showGuidesPublic ?? true}
@@ -304,8 +308,8 @@ export function SettingsPanel({
           </div>
           <div className="flex items-center justify-between">
             <div>
-              <div className="font-medium text-sm">Show Grid</div>
-              <div className="text-muted-foreground text-xs">Visible only in the editor</div>
+              <div className="font-medium text-sm">{t.settings.showGrid}</div>
+              <div className="text-muted-foreground text-xs">{t.settings.visibleInEditor}</div>
             </div>
             <Switch
               checked={showGrid}
@@ -317,25 +321,25 @@ export function SettingsPanel({
 
       {/* Export Section */}
       <div className="space-y-2">
-        <label className="font-medium text-muted-foreground text-xs uppercase">Export</label>
+        <label className="font-medium text-muted-foreground text-xs uppercase">{t.settings.export}</label>
         <Button className="w-full justify-start gap-2" onClick={() => handleExport('glb')} variant="outline">
           <Download className="size-4" />
-          Export as GLB
+          {t.settings.exportGlb}
         </Button>
         <Button className="w-full justify-start gap-2" onClick={() => handleExport('stl')} variant="outline">
           <Download className="size-4" />
-          Export as STL
+          {t.settings.exportStl}
         </Button>
         <Button className="w-full justify-start gap-2" onClick={() => handleExport('obj')} variant="outline">
           <Download className="size-4" />
-          Export as OBJ
+          {t.settings.exportObj}
         </Button>
       </div>
 
       {/* Thumbnail Section (only for cloud projects) */}
       {projectId && !isLocalProject && (
         <div className="space-y-2">
-          <label className="font-medium text-muted-foreground text-xs uppercase">Thumbnail</label>
+          <label className="font-medium text-muted-foreground text-xs uppercase">{t.settings.thumbnail}</label>
           <Button
             className="w-full justify-start gap-2"
             disabled={isGeneratingThumbnail}
@@ -343,18 +347,18 @@ export function SettingsPanel({
             variant="outline"
           >
             <Camera className="size-4" />
-            {isGeneratingThumbnail ? 'Generating...' : 'Generate Thumbnail'}
+            {isGeneratingThumbnail ? t.messages.generating : t.settings.generateThumbnail}
           </Button>
         </div>
       )}
 
       {/* Save/Load Section */}
       <div className="space-y-2">
-        <label className="font-medium text-muted-foreground text-xs uppercase">Save & Load</label>
+        <label className="font-medium text-muted-foreground text-xs uppercase">{t.settings.saveLoad}</label>
 
         <Button className="w-full justify-start gap-2" onClick={handleSaveBuild} variant="outline">
           <Save className="size-4" />
-          Save Build
+          {t.settings.saveBuild}
         </Button>
 
         <Button
@@ -363,7 +367,7 @@ export function SettingsPanel({
           variant="outline"
         >
           <Upload className="size-4" />
-          Load Build
+          {t.settings.loadBuild}
         </Button>
 
         <input
@@ -377,27 +381,40 @@ export function SettingsPanel({
 
       {/* Audio Section */}
       <div className="space-y-2">
-        <label className="font-medium text-muted-foreground text-xs uppercase">Audio</label>
+        <label className="font-medium text-muted-foreground text-xs uppercase">{t.settings.audio}</label>
         <AudioSettingsDialog />
+        <MusicPlayerDialog />
+      </div>
+
+      {/* Language Section */}
+      <div className="space-y-2">
+        <label className="font-medium text-muted-foreground text-xs uppercase">{t.sidebar.language}</label>
+        <LanguageSwitcher />
+      </div>
+
+      {/* Appearance/Theme Section */}
+      <div className="space-y-2">
+        <label className="font-medium text-muted-foreground text-xs uppercase">{t.sidebar.appearance}</label>
+        <ThemeSwitcher />
       </div>
 
       {/* Keyboard Section */}
       <div className="space-y-2">
-        <label className="font-medium text-muted-foreground text-xs uppercase">Keyboard</label>
+        <label className="font-medium text-muted-foreground text-xs uppercase">{t.settings.keyboard}</label>
         <KeyboardShortcutsDialog />
       </div>
 
       {/* Scene Graph */}
       <div className="space-y-1">
-        <label className="font-medium text-muted-foreground text-xs uppercase">Scene Graph</label>
+        <label className="font-medium text-muted-foreground text-xs uppercase">{t.settings.sceneGraph}</label>
         <Dialog>
           <DialogTrigger asChild>
             <Button className="h-auto justify-start p-0 text-sm" variant="link">
-              Explore scene graph
+              {t.settings.exploreSceneGraph}
             </Button>
           </DialogTrigger>
           <DialogContent className="h-[80vh] max-w-[95vw] gap-0 overflow-hidden border-0 bg-[#1e1e1e] p-0 shadow-none sm:max-w-5xl">
-            <DialogTitle className="sr-only">Scene Graph</DialogTitle>
+            <DialogTitle className="sr-only">{t.settings.sceneGraph}</DialogTitle>
             <div
               className="flex h-full min-h-0 w-full min-w-0 *:h-full *:w-full *:overflow-y-auto"
               onContextMenuCapture={blockSceneGraphMutations}
@@ -415,7 +432,7 @@ export function SettingsPanel({
 
       {/* Danger Zone */}
       <div className="space-y-2">
-        <label className="font-medium text-destructive text-xs uppercase">Danger Zone</label>
+        <label className="font-medium text-destructive text-xs uppercase">{t.settings.dangerZone}</label>
 
         <Button
           className="w-full justify-start gap-2"
@@ -423,7 +440,7 @@ export function SettingsPanel({
           variant="destructive"
         >
           <Trash2 className="size-4" />
-          Clear & Start New
+          {t.settings.clearStartNew}
         </Button>
       </div>
     </div>

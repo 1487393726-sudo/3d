@@ -23,9 +23,20 @@ import { ZoneSystem } from '../../systems/zone/zone-system'
 import { SceneRenderer } from '../renderers/scene-renderer'
 import { Lights } from './lights'
 import { PerfMonitor } from './perf-monitor'
-import PostProcessing from './post-processing'
 import { SelectionManager } from './selection-manager'
 import { ViewerCamera } from './viewer-camera'
+
+declare module '@react-three/fiber' {
+  interface ThreeElements extends ThreeToJSXElements<typeof THREE> {
+    H2: any
+  }
+}
+
+// Extend R3F with THREE/WebGPU objects
+console.log('Extending R3F with THREE objects and H2')
+extend(THREE as any)
+extend({ H2: THREE.Group })
+console.log('H2 extended as THREE.Group')
 
 function AnimatedBackground({ isDark }: { isDark: boolean }) {
   const targetColor = useMemo(() => new THREE.Color(), [])
@@ -53,12 +64,6 @@ function AnimatedBackground({ isDark }: { isDark: boolean }) {
 
   return null
 }
-
-declare module '@react-three/fiber' {
-  interface ThreeElements extends ThreeToJSXElements<typeof THREE> {}
-}
-
-extend(THREE as any)
 
 /**
  * Monitors the WebGPU device for loss events and logs them.
@@ -91,12 +96,18 @@ interface ViewerProps {
   children?: React.ReactNode
   selectionManager?: 'default' | 'custom'
   perf?: boolean
+  floatingActionMenu?: React.ReactNode
+  measurementLabel?: React.ReactNode
+  canvasChildren?: React.ReactNode
 }
 
 const Viewer: React.FC<ViewerProps> = ({
   children,
   selectionManager = 'default',
   perf = false,
+  floatingActionMenu,
+  measurementLabel,
+  canvasChildren,
 }) => {
   const theme = useViewer((state) => state.theme)
 
@@ -105,11 +116,11 @@ const Viewer: React.FC<ViewerProps> = ({
       camera={{ position: [50, 50, 50], fov: 50 }}
       className={`transition-colors duration-700 ${theme === 'dark' ? 'bg-[#1f2433]' : 'bg-[#fafafa]'}`}
       dpr={[1, 1.5]}
-      gl={(props) => {
+      gl={async (props) => {
         const renderer = new THREE.WebGPURenderer(props as any)
         renderer.toneMapping = THREE.ACESFilmicToneMapping
         renderer.toneMappingExposure = 0.9
-        // renderer.init() // Only use when using <DebugRenderer />
+        await renderer.init()
         return renderer
       }}
       resize={{
@@ -144,13 +155,16 @@ const Viewer: React.FC<ViewerProps> = ({
       <WallSystem />
       <WindowSystem />
       <ZoneSystem />
-      <PostProcessing />
+      {/* <PostProcessing /> Temporarily disabled to test H2 error */}
       {/* <DebugRenderer /> */}
       <GPUDeviceWatcher />
 
       <ItemLightSystem />
       {selectionManager === 'default' && <SelectionManager />}
       {perf && <PerfMonitor />}
+      {floatingActionMenu}
+      {measurementLabel}
+      {canvasChildren}
       {children}
     </Canvas>
   )

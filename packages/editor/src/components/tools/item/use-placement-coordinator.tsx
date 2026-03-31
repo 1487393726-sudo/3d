@@ -22,14 +22,14 @@ import {
   EdgesGeometry,
   Euler,
   type Group,
+  LineBasicMaterial,
   type LineSegments,
   type Mesh,
+  MeshBasicMaterial,
   PlaneGeometry,
   Quaternion,
   Vector3,
 } from 'three'
-import { distance, smoothstep, uv, vec2 } from 'three/tsl'
-import { LineBasicNodeMaterial, MeshBasicNodeMaterial } from 'three/webgpu'
 import { EDITOR_LAYER } from '../../../lib/constants'
 import { sfxEmitter } from '../../../lib/sfx-bus'
 import {
@@ -44,27 +44,21 @@ import type { DraftNodeHandle } from './use-draft-node'
 
 const DEFAULT_DIMENSIONS: [number, number, number] = [1, 1, 1]
 
-// Shared materials for placement cursor - we just change colors, not swap materials
-// Note: EdgesGeometry doesn't work with dashed lines, so using solid lines
-const edgeMaterial = new LineBasicNodeMaterial({
+// Shared materials for placement cursor - use standard THREE materials
+const edgeMaterial = new LineBasicMaterial({
   color: 0xef_44_44, // red-500 (invalid)
   linewidth: 3,
   depthTest: false,
   depthWrite: false,
 })
 
-const basePlaneMaterial = new MeshBasicNodeMaterial({
+const basePlaneMaterial = new MeshBasicMaterial({
   color: 0xef_44_44, // red-500 (invalid)
   transparent: true,
+  opacity: 0.4,
   depthTest: false,
   depthWrite: false,
 })
-
-// Create radial opacity: transparent in center, opaque at edges
-const center = vec2(0.5, 0.5)
-const dist = distance(uv(), center)
-const radialOpacity = smoothstep(0, 0.7, dist).mul(0.6)
-basePlaneMaterial.opacityNode = radialOpacity
 
 export interface PlacementCoordinatorConfig {
   asset: AssetInput
